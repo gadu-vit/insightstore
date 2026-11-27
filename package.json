@@ -7,7 +7,7 @@
     "test": "node --test",
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
-    "start": "node --env-file=.env dist/server.js",
+    "start": "node --env-file=.env dist/src/server.js",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
@@ -15,6 +15,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "axios": "^1.21.1",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "helmet": "^8.3.0"
