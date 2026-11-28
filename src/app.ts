@@ -1,6 +1,8 @@
 import express from "express";
 import path from "node:path";
 import helmet from "helmet";
+import authRoutes from "./routes/auth.routes";
+import sessionMiddleware from "./config/session";
 
 const app = express();
 
@@ -11,11 +13,14 @@ app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Configurar sessões
+app.use(sessionMiddleware);
+
 // Configuração do EJS
 app.set("view engine", "ejs");
 app.set("views", path.join(process.cwd(), "src", "views"));
 
-// Arquivos estáticos
+// Disponibilizar arquivos estáticos
 app.use(express.static(path.join(process.cwd(), "src", "public")));
 
 // Rota de verificação
@@ -25,5 +30,8 @@ app.get("/api/health", (req, res) => {
     status: "ok",
   });
 });
+
+// Registrar as rotas de autenticação
+app.use("/api/auth", authRoutes);
 
 export default app;
