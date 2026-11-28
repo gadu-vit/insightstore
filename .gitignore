@@ -1,19 +1,16 @@
 # Dependências
 node_modules/
 
-# Variáveis de ambiente
+# Arquivos compilados
+dist/
+
+# Variáveis de ambiente e credenciais
 .env
 .env.*
 !.env.example
 
-# Testes
-coverage/
-
-# Logs
+# Arquivos de log
 *.log
 
-# Sistema operacional
-.DS_Store
-Thumbs.db
-
-dist/
+# Arquivos temporários
+cookies.txt
