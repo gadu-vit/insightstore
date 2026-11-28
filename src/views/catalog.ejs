@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InsightStore | Inteligência de Mercado</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/catalog.css">
+  <script src="/js/main.js" defer></script>
+</head>
+
+<body>
+  <%- include("partials/header") %>
+    <main>
+      <!-- Apresentação da loja -->
+      <section class="hero">
+        <div class="container">
+          <span class="hero-label">
+            Inteligência de mercado
+          </span>
+          <h1>Transforme dados em decisões</h1>
+          <p>
+            Soluções digitais para compreender mercados,
+            consumidores e oportunidades de negócio.
+          </p>
+        </div>
+
+      </section>
+      <!-- Catálogo de produtos -->
+      <section class="catalog container">
+        <h2>Nossos produtos</h2>
+        <!-- Mensagem de erro -->
+        <% if (error) { %>
+          <div class="message error" role="alert">
+            <%= error %>
+          </div>
+          <% } else if (products.length===0) { %>
+            <div class="message info">
+              Nenhum produto disponível no momento.
+            </div>
+            <% } else { %>
+              <!-- Grid de produtos -->
+              <div class="product-grid">
+                <% products.forEach(product=> { %>
+                  <article class="product-card">
+                    <!-- Ilustração do produto -->
+                    <div class="product-image">
+                      <% if (product.id===1) { %>
+                        <svg viewBox="0 0 100 65" aria-hidden="true">
+                          <path d="M15 8 V55 H88" fill="none" stroke="currentColor" stroke-width="2" />
+                          <rect x="23" y="39" width="8" height="15" fill="#075535" />
+                          <rect x="35" y="29" width="8" height="25" fill="#075535" />
+                          <rect x="47" y="34" width="8" height="20" fill="#075535" />
+                          <rect x="59" y="17" width="8" height="37" fill="#075535" />
+                          <rect x="71" y="9" width="8" height="45" fill="#C89222" />
+                        </svg>
+                        <% } else if (product.id===2) { %>
+                          <svg viewBox="0 0 100 65" aria-hidden="true">
+                            <rect x="25" y="6" width="50" height="53" rx="3" fill="#003D24" />
+                            <path d="M33 6 V59" stroke="#C89222" stroke-width="3" />
+                            <path d="M42 20 H66 M42 26 H62
+                                               M42 42 H66 M42 48 H57" stroke="#FFFCF6" stroke-width="2" />
+                          </svg>
+                          <% } else { %>
+                            <svg viewBox="0 0 100 65" aria-hidden="true">
+                              <rect x="10" y="7" width="80" height="51" rx="4" fill="#FFFCF6" stroke="#003D24" stroke-width="2" />
+                              <rect x="10" y="7" width="80" height="10" fill="#003D24" />
+                              <rect x="17" y="23" width="19" height="9" fill="#C89222" />
+                              <rect x="41" y="23" width="19" height="9" fill="#075535" />
+                              <rect x="65" y="23" width="18" height="9" fill="#E2D8C7" />
+                              <path d="M18 49 L29 39
+                                               L40 44 L53 35" stroke="#003D24" stroke-width="2" fill="none" />
+                              <circle cx="72" cy="45" r="9" fill="#C89222" />
+                              <path d="M72 45 V36
+                                               A9 9 0 0 1 81 45 Z" fill="#003D24" />
+                            </svg>
+                            <% } %>
+                    </div>
+                    <!-- Informações do produto -->
+                    <div class="product-content">
+                      <span class="product-category">
+                        Produto digital
+                      </span>
+                      <h3>
+                        <%= product.name %>
+                      </h3>
+                      <p class="product-description">
+                        <%= product.description %>
+                      </p>
+                      <!-- Preço do produto -->
+                      <div class="product-price">
+                        <%= (product.price_cents / 100) .toLocaleString("pt-BR", { style: "currency" , currency: "BRL" }) %>
+                      </div>
+                      <!-- Botão de compra -->
+                      <% if (authenticated) { %>
+                        <a href="/checkout/<%= product.id %>" class="btn-primary buy-button">
+                          Comprar
+                        </a>
+                        <% } else { %>
+                          <a href="/auth" class="btn-primary buy-button">
+                            Comprar
+                          </a>
+                          <% } %>
+                    </div>
+                  </article>
+                  <% }); %>
+              </div>
+              <% } %>
+      </section>
+    </main>
+    <%- include("partials/footer") %>
+</body>
+
+</html>

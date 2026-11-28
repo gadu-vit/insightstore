@@ -1,37 +1,54 @@
 import express from "express";
-import path from "node:path";
+import path from "path";
 import helmet from "helmet";
-import authRoutes from "./routes/auth.routes";
+
 import sessionMiddleware from "./config/session";
+
+import authRoutes from "./routes/auth.routes";
+import pageRoutes from "./routes/page.routes";
 
 const app = express();
 
-// Segurança HTTP
+// Configurar segurança
+
 app.use(helmet());
 
-// Processamento de dados recebidos
+// Configurar recebimento de dados
+
 app.use(express.json());
+
 app.use(express.urlencoded({ extended: false }));
 
 // Configurar sessões
+
 app.use(sessionMiddleware);
 
-// Configuração do EJS
+// Configurar o motor de templates EJS
+
 app.set("view engine", "ejs");
+
 app.set("views", path.join(process.cwd(), "src", "views"));
 
 // Disponibilizar arquivos estáticos
+
 app.use(express.static(path.join(process.cwd(), "src", "public")));
 
-// Rota de verificação
+// Verificar o funcionamento da aplicação
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     application: "InsightStore",
+
     status: "ok",
   });
 });
 
-// Registrar as rotas de autenticação
+// Registrar as rotas da API
+
 app.use("/api/auth", authRoutes);
+
+// Registrar as rotas das páginas
+
+app.use("/", pageRoutes);
 
 export default app;

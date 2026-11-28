@@ -1,0 +1,24 @@
+<header class="header">
+
+  <div class="container header-content">
+    <!-- Nome da loja -->
+    <a href="/" class="logo">Insight<span>Store</span></a>
+    <!-- Menu de navegação -->
+    <nav>
+      <a href="/">Início</a>
+      <!-- Menu para usuários autenticados -->
+      <% if (authenticated) { %>
+        <a href="/history">Minhas compras</a>
+        <form action="/api/auth/logout" method="POST" id="logout-form">
+          <button type="submit">
+            Sair
+          </button>
+        </form>
+
+        <!-- Menu para usuários não autenticados -->
+        <% } else { %>
+          <a href="/auth">Entrar</a>
+          <% } %>
+    </nav>
+  </div>
+</header>

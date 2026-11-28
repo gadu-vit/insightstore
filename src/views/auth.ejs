@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login e Cadastro | InsightStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/auth.js" defer></script>
+</head>
+
+<body>
+  <%- include("partials/header") %>
+    <main class="auth-page">
+      <section class="auth-modal">
+        <!-- Cabeçalho do modal -->
+        <div class="auth-intro">
+          <h1>Insight<span>Store</span></h1>
+          <p>Acesse sua conta para continuar</p>
+        </div>
+        <!-- Abas de navegação -->
+        <div class="auth-tabs">
+          <button type="button" id="login-tab" class="auth-tab active" aria-pressed="true">
+            Login
+          </button>
+          <button type="button" id="register-tab" class="auth-tab" aria-pressed="false">
+            Cadastro
+          </button>
+        </div>
+
+        <!-- ==============================
+                 Formulário de login
+            =============================== -->
+
+        <form id="login-form" method="POST" action="/api/auth/login">
+          <!-- E-mail -->
+          <div class="form-group">
+            <label for="login-email">
+              E-mail
+            </label>
+            <input type="email" id="login-email" name="email" placeholder="Seu e-mail" autocomplete="email" maxlength="255" required>
+          </div>
+          <!-- Senha -->
+          <div class="form-group">
+            <label for="login-password">
+              Senha
+            </label>
+            <input type="password" id="login-password" name="password" placeholder="Sua senha" autocomplete="current-password" required>
+          </div>
+          <!-- Recuperação de senha -->
+          <button type="button" id="forgot-password" class="forgot-password" aria-expanded="false" aria-controls="forgot-message">
+            Esqueci minha senha
+          </button>
+          <div id="forgot-message" class="message info" role="status" hidden>
+            <strong>
+              Recurso ainda não implementado
+            </strong>
+            <p>
+              A recuperação de senha ainda não está
+              disponível nesta versão da aplicação.
+            </p>
+          </div>
+
+          <!-- Mensagem de retorno -->
+          <div id="login-message" class="message" role="status" hidden>
+          </div>
+
+          <!-- Botão de login -->
+          <button type="submit" class="btn-primary">
+            Entrar
+          </button>
+        </form>
+
+        <!-- ==============================
+                 Formulário de cadastro
+            =============================== -->
+
+        <form id="register-form" method="POST" action="/api/auth/register" hidden>
+          <!-- Nome -->
+          <div class="form-group">
+            <label for="register-name">
+              Nome
+            </label>
+            <input type="text" id="register-name" name="name" placeholder="Seu nome" autocomplete="name" minlength="2" maxlength="100" required>
+          </div>
+          <!-- E-mail -->
+          <div class="form-group">
+            <label for="register-email">
+              E-mail
+            </label>
+            <input type="email" id="register-email" name="email" placeholder="Seu e-mail" autocomplete="email" maxlength="255" required>
+          </div>
+          <!-- Senha -->
+          <div class="form-group">
+            <label for="register-password">
+              Senha
+            </label>
+            <input type="password" id="register-password" name="password" placeholder="Sua senha" autocomplete="new-password" minlength="8" required>
+            <small>
+              Mínimo de 8 caracteres.
+            </small>
+          </div>
+          <!-- Confirmação da senha -->
+          <div class="form-group">
+            <label for="confirm-password">
+              Confirmar senha
+            </label>
+            <input type="password" id="confirm-password" name="confirmPassword" placeholder="Confirme sua senha" autocomplete="new-password" minlength="8" required>
+          </div>
+          <!-- Mensagem de retorno -->
+          <div id="register-message" class="message" role="status" hidden>
+          </div>
+          <!-- Botão de cadastro -->
+          <button type="submit" class="btn-primary">
+            Criar conta
+          </button>
+        </form>
+      </section>
+    </main>
+    <%- include("partials/footer") %>
+</body>
+
+</html>
