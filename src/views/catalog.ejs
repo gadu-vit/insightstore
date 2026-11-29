@@ -93,15 +93,9 @@
                         <%= (product.price_cents / 100) .toLocaleString("pt-BR", { style: "currency" , currency: "BRL" }) %>
                       </div>
                       <!-- Botão de compra -->
-                      <% if (authenticated) { %>
-                        <a href="/checkout/<%= product.id %>" class="btn-primary buy-button">
-                          Comprar
-                        </a>
-                        <% } else { %>
-                          <a href="/auth" class="btn-primary buy-button">
-                            Comprar
-                          </a>
-                          <% } %>
+                      <a href="/checkout/<%= product.id %>" class="btn-primary buy-button">
+                        Comprar
+                      </a>
                     </div>
                   </article>
                   <% }); %>

@@ -14,6 +14,10 @@ const registerMessage = document.getElementById("register-message");
 const forgotPassword = document.getElementById("forgot-password");
 const forgotMessage = document.getElementById("forgot-message");
 
+// Identificar o produto selecionado antes do login
+const authPage = document.getElementById("auth-page");
+const selectedProductId = authPage.dataset.productId;
+
 // ========================================
 // Alternar entre login e cadastro
 // ========================================
@@ -121,8 +125,12 @@ loginForm.addEventListener("submit", async function (event) {
     // Informar que o login foi realizado
     showMessage(loginMessage, result.message, "success");
 
-    // Redirecionar para a página inicial
-    window.location.href = "/";
+    // Redirecionar para o checkout ou para o catálogo
+    if (selectedProductId) {
+      window.location.href = `/checkout/${selectedProductId}`;
+    } else {
+      window.location.href = "/";
+    }
   } catch (error) {
     //Exibir a mensagem de erro
     showMessage(
