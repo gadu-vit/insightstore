@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { getProducts, getProductById } from "../services/product.service";
-import { getTransactionById } from "../services/payment.service";
+import {
+  getTransactionById,
+  getTransactionsByUser,
+} from "../services/payment.service";
 
 const router = Router();
 
@@ -124,6 +127,36 @@ router.get("/payment/:id", async (req, res) => {
     console.error("Erro ao carregar pagamento:", error);
 
     return res.status(500).send("Não foi possível carregar o pagamento.");
+  }
+});
+
+// Página de histórico de compras
+router.get("/history", async (req, res) => {
+  const userId = req.session.userId;
+
+  // Verificar se o usuário está autenticado
+  if (!userId) {
+    return res.redirect("/auth");
+  }
+
+  try {
+    // Buscar as transações do usuário
+    const transactions = await getTransactionsByUser(userId);
+
+    // Renderizar o histórico de compras
+    return res.render("history", {
+      transactions,
+      authenticated: true,
+      error: null,
+    });
+  } catch (error) {
+    console.error("Erro ao carregar o histórico de compras:", error);
+
+    return res.status(500).render("history", {
+      transaction: [],
+      authenticated: true,
+      error: "Não foi possível carregar o histórico de compras",
+    });
   }
 });
 

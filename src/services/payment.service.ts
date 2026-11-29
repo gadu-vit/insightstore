@@ -204,3 +204,25 @@ export async function updateTransactionStatus(
     client.release();
   }
 }
+
+// Buscar o histórico de transações do usuário
+export async function getTransactionsByUser(userId: number) {
+  const result = await pool.query(
+    `
+    SELECT
+      t.id,
+      t.amount_cents,
+      t.status,
+      t.created_at,
+      p.name AS product_name
+    FROM transactions t
+    INNER JOIN products p
+      ON t.product_id = p.id
+    WHERE t.user_id = $1
+    ORDER BY t.created_at DESC, t.id DESC
+    `,
+    [userId],
+  );
+
+  return result.rows;
+}

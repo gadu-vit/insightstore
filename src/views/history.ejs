@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minhas compras | InsightStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/history.css">
+  <script src="/js/main.js" defer></script>
+</head>
+
+<body>
+  <%- include("partials/header") %>
+
+    <main class="container history-page">
+      <a href="/" class="back-link">
+        &larr; Voltar ao catálogo
+      </a>
+
+      <!-- Cabeçalho da página -->
+      <div class="history-heading">
+        <h1>Minhas compras</h1>
+        <p>Acompanhe seu histórico de compras e pagamentos.</p>
+      </div>
+
+      <!-- Tradução dos status -->
+      <% const statusLabels={ pending: "Pendente" , approved: "Aprovado" , declined: "Recusado" , failed: "Falhou" }; %>
+
+        <!-- Mensagem de erro -->
+        <% if (error) { %>
+
+          <div class="message error" role="alert">
+            <%= error %>
+          </div>
+
+          <!-- Usuário sem transações -->
+          <% } else if (transactions.length===0) { %>
+
+            <section class="empty-history">
+              <svg width="65" height="65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="7" width="16" height="14" rx="2" />
+                <path d="M8 9V6a4 4 0 0 1 8 0v3" />
+              </svg>
+
+              <h2>Você ainda não possui compras</h2>
+              <p>
+                Explore nosso catálogo e conheça nossas
+                soluções de inteligência de mercado.
+              </p>
+              <a href="/" class="btn-primary">
+                Explorar catálogo
+              </a>
+            </section>
+
+            <!-- Histórico de transações -->
+            <% } else { %>
+
+              <section class="history-card">
+                <div class="history-table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Transação</th>
+                        <th scope="col">Produto</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Valor</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Ação</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+
+                      <% transactions.forEach(function (transaction) { %>
+
+                        <tr>
+                          <!-- Identificador da transação -->
+                          <td class="transaction-id">
+                            #<%= transaction.id %>
+                          </td>
+                          <!-- Nome do produto -->
+                          <td class="transaction-product">
+                            <%= transaction.product_name %>
+                          </td>
+                          <!-- Data da compra -->
+                          <td class="transaction-date">
+                            <%= new Date( transaction.created_at ).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" }) %>
+                          </td>
+                          <!-- Valor da compra -->
+                          <td class="transaction-value">
+                            <%= ( transaction.amount_cents / 100 ).toLocaleString("pt-BR", { style: "currency" , currency: "BRL" }) %>
+                          </td>
+                          <!-- Status do pagamento -->
+                          <td>
+                            <span class="history-status <%= transaction.status %>">
+                              <%= statusLabels[transaction.status] %>
+                            </span>
+                          </td>
+                          <!-- Visualizar pagamento -->
+                          <td>
+                            <a href="/payment/<%= transaction.id %>" class="details-button">
+                              Detalhes
+                            </a>
+                          </td>
+                        </tr>
+
+                        <% }); %>
+
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <p class="history-count">
+                Total de transações: <%= transactions.length %>
+              </p>
+
+              <% } %>
+
+    </main>
+
+    <%- include("partials/footer") %>
+
+</body>
+
+</html>

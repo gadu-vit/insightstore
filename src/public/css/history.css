@@ -1,0 +1,233 @@
+/* ========================================
+   Estrutura da página
+======================================== */
+
+.history-page {
+  padding-top: 35px;
+  padding-bottom: 60px;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.back-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.history-heading {
+  margin-bottom: 30px;
+}
+
+.history-heading h1 {
+  color: var(--primary);
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.history-heading p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ========================================
+   Card do histórico
+======================================== */
+
+.history-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ========================================
+   Tabela de transações
+======================================== */
+
+.history-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.history-table th {
+  background-color: #e5ede3;
+  color: var(--primary);
+  padding: 16px;
+  font-weight: bold;
+}
+
+.history-table td {
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.history-table tbody tr:hover {
+  background-color: #f5f7f1;
+}
+
+.transaction-id {
+  color: var(--muted);
+}
+
+.transaction-product {
+  color: var(--primary);
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.transaction-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.transaction-value {
+  color: var(--primary);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* ========================================
+   Status das transações
+======================================== */
+
+.history-status {
+  display: inline-block;
+  min-width: 90px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.history-status.pending {
+  background-color: #f5e8c8;
+  color: var(--accent-text);
+}
+
+.history-status.approved {
+  background-color: #dcfce7;
+  color: var(--success);
+}
+
+.history-status.declined,
+.history-status.failed {
+  background-color: #fee2e2;
+  color: var(--error);
+}
+
+/* ========================================
+   Botão de detalhes
+======================================== */
+
+.details-button {
+  display: inline-block;
+  padding: 9px 15px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.details-button:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.history-count {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+/* ========================================
+   Histórico vazio
+======================================== */
+
+.empty-history {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 50px 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.empty-history svg {
+  color: var(--primary);
+}
+
+.empty-history h2 {
+  color: var(--primary);
+  font-size: 23px;
+}
+
+.empty-history p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 400px;
+}
+
+.empty-history .btn-primary {
+  width: auto;
+  padding: 13px 30px;
+}
+
+/* ========================================
+   Responsividade
+======================================== */
+
+@media (max-width: 750px) {
+  .history-page {
+    padding-top: 25px;
+    padding-bottom: 35px;
+  }
+
+  .history-heading h1 {
+    font-size: 27px;
+  }
+
+  .history-card {
+    padding: 10px;
+  }
+
+  .history-table th,
+  .history-table td {
+    padding: 14px 12px;
+  }
+
+  .empty-history {
+    padding: 35px 20px;
+  }
+
+  .empty-history h2 {
+    font-size: 20px;
+  }
+}
