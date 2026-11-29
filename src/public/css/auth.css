@@ -165,3 +165,19 @@
     font-size: 24px;
   }
 }
+
+/* Destaque dos campos inválidos */
+
+.form-group input.input-error {
+  border-color: var(--error);
+  background-color: #fff5f5;
+}
+
+.form-group input.input-error:focus {
+  border-color: var(--error);
+  outline: 2px solid rgba(185, 28, 28, 0.15);
+}
+
+.form-group input.input-error + small {
+  color: var(--error);
+}

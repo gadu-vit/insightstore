@@ -179,3 +179,62 @@
     padding-bottom: 35px;
   }
 }
+
+/* Janela de aviso de autenticação */
+
+.login-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 90%;
+  max-width: 420px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--white);
+  color: var(--text);
+  box-shadow: 0 10px 35px rgba(0, 61, 36, 0.2);
+}
+
+.login-modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.login-modal-content {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+}
+
+.login-modal-content h2 {
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.login-modal-content p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.login-modal-content .btn-primary {
+  display: block;
+  text-align: center;
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.btn-secondary:hover {
+  background-color: #e5ede3;
+}

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getProducts, getProductById } from "../services/product.service";
+import { getTransactionById } from "../services/payment.service";
 
 const router = Router();
 
@@ -86,6 +87,43 @@ router.get("/checkout/:productId", async (req, res) => {
     console.error("Erro ao consultar o produto");
 
     return res.status(500).send("Não foi possível carregar o checkout.");
+  }
+});
+
+// Página de pagamento pix
+router.get("/payment/:id", async (req, res) => {
+  const userId = req.session.userId;
+  const transactionId = Number(req.params.id);
+
+  // Verificar a autenticação
+  if (!userId) {
+    return res.redirect("/auth");
+  }
+
+  // Validar o identificador
+  if (
+    !Number.isInteger(transactionId) ||
+    transactionId <= 0 ||
+    transactionId > 2147483647
+  ) {
+    return res.status(400).send("Transação inválida.");
+  }
+
+  try {
+    const transaction = await getTransactionById(transactionId, userId);
+
+    if (!transaction) {
+      return res.status(404).send("Transação não encontrada.");
+    }
+
+    return res.render("payment", {
+      transaction,
+      authenticated: true,
+    });
+  } catch (error) {
+    console.error("Erro ao carregar pagamento:", error);
+
+    return res.status(500).send("Não foi possível carregar o pagamento.");
   }
 });
 

@@ -2,7 +2,7 @@
 const logoutForm = document.getElementById("logout-form");
 
 // Verificar se form existe na página
-if (logoutFrom) {
+if (logoutForm) {
   logoutForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 

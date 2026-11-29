@@ -18,6 +18,41 @@ const forgotMessage = document.getElementById("forgot-message");
 const authPage = document.getElementById("auth-page");
 const selectedProductId = authPage.dataset.productId;
 
+// Expressão regular para validar o e-mail
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ========================================
+// Exibir mensagens de retorno
+// ========================================
+
+function showMessage(element, message, type) {
+  element.textContent = message;
+  element.className = `message ${type}`;
+  element.hidden = false;
+}
+
+// ========================================
+// Controlar o destaque dos campos inválidos
+// ========================================
+
+// Destacar os campos inválidos
+function markInvalidFields(...fields) {
+  fields.forEach(function (field) {
+    field.classList.add("input-error");
+    field.setAttribute("aria-invalid", "true");
+  });
+}
+
+// Remover os destaques de erro do formulário
+function clearInvalidFields(form) {
+  const fields = form.querySelectorAll(".input-error");
+
+  fields.forEach(function (field) {
+    field.classList.remove("input-error");
+    field.removeAttribute("aria-invalid");
+  });
+}
+
 // ========================================
 // Alternar entre login e cadastro
 // ========================================
@@ -25,7 +60,11 @@ const selectedProductId = authPage.dataset.productId;
 function switchTab(tab) {
   const isLogin = tab === "login";
 
-  // Exibir apenas o form seleciona
+  // Limpar os destaques dos dois formulários
+  clearInvalidFields(loginForm);
+  clearInvalidFields(registerForm);
+
+  // Exibir apenas o formulário selecionado
   loginForm.hidden = !isLogin;
   registerForm.hidden = isLogin;
 
@@ -35,7 +74,6 @@ function switchTab(tab) {
 
   // Atualizar o estado de acessibilidade
   loginTab.setAttribute("aria-pressed", String(isLogin));
-
   registerTab.setAttribute("aria-pressed", String(!isLogin));
 
   // Ocultar mensagens anteriores
@@ -57,16 +95,6 @@ registerTab.addEventListener("click", function () {
 });
 
 // ========================================
-// Exibir mensagens de retorno
-// ========================================
-
-function showMessage(e, message, type) {
-  e.textContent = message;
-  e.className = `message ${type}`;
-  e.hidden = false;
-}
-
-// ========================================
 // Enviar requisições para a API
 // ========================================
 
@@ -76,7 +104,6 @@ async function sendAuthRequest(url, data) {
     headers: {
       "Content-Type": "application/json",
     },
-
     body: JSON.stringify(data),
   });
 
@@ -89,7 +116,7 @@ async function sendAuthRequest(url, data) {
 
   const result = await response.json();
 
-  // Verificar se a requisição foi bem sucedida
+  // Verificar se a requisição foi bem-sucedida
   if (!response.ok) {
     throw new Error(
       result.message || "Não foi possível concluir a solicitação.",
@@ -100,13 +127,50 @@ async function sendAuthRequest(url, data) {
 }
 
 // ========================================
+// Validar os dados de login
+// ========================================
+
+function validateLoginForm() {
+  clearInvalidFields(loginForm);
+
+  const email = loginForm.elements.email;
+  const password = loginForm.elements.password;
+
+  // Validar o e-mail
+  if (!emailRegex.test(email.value.trim()) || email.value.trim().length > 255) {
+    markInvalidFields(email);
+
+    showMessage(loginMessage, "Informe um e-mail válido.", "error");
+
+    return false;
+  }
+
+  // Verificar se a senha foi preenchida
+  if (!password.value) {
+    markInvalidFields(password);
+
+    showMessage(loginMessage, "Informe sua senha.", "error");
+
+    return false;
+  }
+
+  return true;
+}
+
+// ========================================
 // Processar o login
 // ========================================
 
 loginForm.addEventListener("submit", async function (event) {
   // Impedir o recarregamento da página
   event.preventDefault();
+
   loginMessage.hidden = true;
+
+  // Validar os campos antes de enviar ao backend
+  if (!validateLoginForm()) {
+    return;
+  }
 
   // Identificar o botão de envio
   const button = loginForm.querySelector('button[type="submit"]');
@@ -132,7 +196,7 @@ loginForm.addEventListener("submit", async function (event) {
       window.location.href = "/";
     }
   } catch (error) {
-    //Exibir a mensagem de erro
+    // Exibir a mensagem de erro retornada pelo backend
     showMessage(
       loginMessage,
       error.message || "Não foi possível realizar o login.",
@@ -146,6 +210,83 @@ loginForm.addEventListener("submit", async function (event) {
 });
 
 // ========================================
+// Validar os dados de cadastro
+// ========================================
+
+function validateRegisterForm() {
+  clearInvalidFields(registerForm);
+
+  const name = registerForm.elements.name;
+  const email = registerForm.elements.email;
+  const password = registerForm.elements.password;
+  const confirmPassword = registerForm.elements.confirmPassword;
+
+  // Validar o nome
+  if (name.value.trim().length < 2 || name.value.trim().length > 100) {
+    markInvalidFields(name);
+
+    showMessage(registerMessage, "Informe um nome válido.", "error");
+
+    return false;
+  }
+
+  // Validar o e-mail
+  if (!emailRegex.test(email.value.trim()) || email.value.trim().length > 255) {
+    markInvalidFields(email);
+
+    showMessage(registerMessage, "Informe um e-mail válido.", "error");
+
+    return false;
+  }
+
+  // Validar o tamanho mínimo da senha
+  if (password.value.length < 8) {
+    markInvalidFields(password, confirmPassword);
+
+    showMessage(
+      registerMessage,
+      "A senha deve possuir no mínimo 8 caracteres.",
+      "error",
+    );
+
+    return false;
+  }
+
+  // Validar o limite de bytes aceito pelo bcrypt
+  if (new TextEncoder().encode(password.value).length > 72) {
+    markInvalidFields(password, confirmPassword);
+
+    showMessage(
+      registerMessage,
+      "A senha deve possuir no máximo 72 bytes.",
+      "error",
+    );
+
+    return false;
+  }
+
+  // Verificar se a confirmação foi preenchida
+  if (!confirmPassword.value) {
+    markInvalidFields(confirmPassword);
+
+    showMessage(registerMessage, "Confirme sua senha.", "error");
+
+    return false;
+  }
+
+  // Verificar se as senhas coincidem
+  if (password.value !== confirmPassword.value) {
+    markInvalidFields(password, confirmPassword);
+
+    showMessage(registerMessage, "As senhas não coincidem.", "error");
+
+    return false;
+  }
+
+  return true;
+}
+
+// ========================================
 // Processar o cadastro
 // ========================================
 
@@ -155,15 +296,13 @@ registerForm.addEventListener("submit", async function (event) {
 
   registerMessage.hidden = true;
 
-  // Obter os dados do form
-  const data = Object.fromEntries(new FormData(registerForm));
-
-  // Verificar se as senhas coincidem
-  if (data.password !== data.confirmPassword) {
-    showMessage(registerMessage, "As senhas não coincidem.", "error");
-
+  // Validar os campos antes de enviar ao backend
+  if (!validateRegisterForm()) {
     return;
   }
+
+  // Obter os dados do formulário
+  const data = Object.fromEntries(new FormData(registerForm));
 
   // Identificar o botão de envio
   const button = registerForm.querySelector('button[type="submit"]');
@@ -176,8 +315,25 @@ registerForm.addEventListener("submit", async function (event) {
     // Enviar os dados para o backend
     const result = await sendAuthRequest("/api/auth/register", data);
 
-    // Limpar o fomulário de cadastro
+    // Limpar o formulário de cadastro
     registerForm.reset();
+
+    // Direcionar para a aba de login
+    switchTab("login");
+
+    // Preencher automaticamente o e-mail cadastrado
+    loginForm.elements.email.value = data.email.trim();
+    loginForm.elements.password.value = "";
+
+    // Posicionar o cursor no campo de senha
+    loginForm.elements.password.focus();
+
+    // Exibir a confirmação do cadastro
+    showMessage(
+      loginMessage,
+      result.message + " Agora você pode realizar o login.",
+      "success",
+    );
   } catch (error) {
     // Exibir a mensagem de erro
     showMessage(
@@ -193,11 +349,42 @@ registerForm.addEventListener("submit", async function (event) {
 });
 
 // ========================================
+// Limpar erros ao editar os campos
+// ========================================
+
+// Limpar os avisos de validação do login
+loginForm.addEventListener("input", function (event) {
+  const field = event.target;
+
+  if (field.classList.contains("input-error")) {
+    clearInvalidFields(loginForm);
+  }
+
+  if (loginMessage.classList.contains("error")) {
+    loginMessage.hidden = true;
+  }
+});
+
+// Limpar os avisos de validação do cadastro
+registerForm.addEventListener("input", function (event) {
+  const field = event.target;
+
+  if (field.classList.contains("input-error")) {
+    clearInvalidFields(registerForm);
+  }
+
+  if (registerMessage.classList.contains("error")) {
+    registerMessage.hidden = true;
+  }
+});
+
+// ========================================
 // Recuperação de senha
 // ========================================
 
 forgotPassword.addEventListener("click", function () {
   // Alternar a visibilidade da mensagem
   forgotMessage.hidden = !forgotMessage.hidden;
+
   forgotPassword.setAttribute("aria-expanded", String(!forgotMessage.hidden));
 });

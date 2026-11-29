@@ -33,7 +33,7 @@
                  Formulário de login
             =============================== -->
 
-        <form id="login-form" method="POST" action="/api/auth/login">
+        <form id="login-form" method="POST" action="/api/auth/login" novalidate>
           <!-- E-mail -->
           <div class="form-group">
             <label for="login-email">
@@ -63,7 +63,7 @@
           </div>
 
           <!-- Mensagem de retorno -->
-          <div id="login-message" class="message" role="status" hidden>
+          <div id="login-message" class="message" role="alert" hidden>
           </div>
 
           <!-- Botão de login -->
@@ -76,7 +76,7 @@
                  Formulário de cadastro
             =============================== -->
 
-        <form id="register-form" method="POST" action="/api/auth/register" hidden>
+        <form id="register-form" method="POST" action="/api/auth/register" novalidate hidden>
           <!-- Nome -->
           <div class="form-group">
             <label for="register-name">
@@ -109,7 +109,7 @@
             <input type="password" id="confirm-password" name="confirmPassword" placeholder="Confirme sua senha" autocomplete="new-password" minlength="8" required>
           </div>
           <!-- Mensagem de retorno -->
-          <div id="register-message" class="message" role="status" hidden>
+          <div id="register-message" class="message" role="alert" hidden>
           </div>
           <!-- Botão de cadastro -->
           <button type="submit" class="btn-primary">

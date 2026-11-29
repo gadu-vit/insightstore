@@ -1,5 +1,10 @@
 import { Request, Response } from "express";
-import { createTransaction } from "../services/payment.service";
+
+import {
+  createTransaction,
+  consultTransaction,
+  updateTransactionStatus,
+} from "../services/payment.service";
 
 // Receber a solicitação de criação de pagamento
 export async function create(req: Request, res: Response) {
@@ -58,6 +63,117 @@ export async function create(req: Request, res: Response) {
 
     return res.status(500).json({
       message: "Não foi possível criar o pagamento. Tente novamente.",
+    });
+  }
+}
+
+export async function consult(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+    const transactionId = Number(req.params.id);
+
+    if (!userId) {
+      return res.status(401).json({
+        message: "Você precisa estar autenticado.",
+      });
+    }
+
+    if (
+      !Number.isInteger(transactionId) ||
+      transactionId <= 0 ||
+      transactionId > 2147483647
+    ) {
+      return res.status(400).json({
+        message: "Transação inválida.",
+      });
+    }
+
+    const transaction = await consultTransaction(transactionId, userId);
+
+    if (!transaction) {
+      return res.status(404).json({
+        message: "Transação não encontrada.",
+      });
+    }
+
+    return res.status(200).json({
+      transaction: {
+        id: transaction.id,
+        productName: transaction.product_name,
+        amountCents: transaction.amount_cents,
+        status: transaction.status,
+        pixCode: transaction.pix_code,
+      },
+    });
+  } catch (error) {
+    console.error("Erro ao consultar pagamento.");
+
+    return res.status(500).json({
+      message: "Não foi possível consultar pagamento.",
+    });
+  }
+}
+
+export async function simulate(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+    const transactionId = Number(req.params.id);
+    const action = req.params.action;
+
+    if (!userId) {
+      return res.status(401).json({
+        message: "Você precisa estar autenticado.",
+      });
+    }
+
+    if (
+      !Number.isInteger(transactionId) ||
+      transactionId <= 0 ||
+      transactionId > 2147483647
+    ) {
+      return res.status(400).json({
+        message: "Transação inválida.",
+      });
+    }
+
+    // Validar a operação solicitada
+    if (action !== "approve" && action !== "decline") {
+      return res.status(400).json({
+        message: "Operação inválida",
+      });
+    }
+
+    const result = await updateTransactionStatus(transactionId, userId, action);
+
+    if (result.outcome === "not_found") {
+      return res.status(404).json({
+        message: "Transação não encontrada.",
+      });
+    }
+
+    if (result.outcome === "invalid_status") {
+      return res.status(409).json({
+        message: "Essa transação já foi finalizada.",
+      });
+    }
+
+    const transaction = result.transaction;
+
+    return res.status(200).json({
+      message:
+        action === "approve"
+          ? "Pagamento aprovado com sucesso."
+          : "Pagamento recusado.",
+      transaction: {
+        id: transaction.id,
+        status: transaction.status,
+      },
+    });
+  } catch (error) {
+    console.error("Erro ao simular pagamento.");
+
+    return res.status(500).json({
+      message: "Não foi possível simular o pagamento.",
     });
   }
 }

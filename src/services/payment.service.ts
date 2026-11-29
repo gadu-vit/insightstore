@@ -1,7 +1,13 @@
 import { randomUUID } from "crypto";
 import pool from "../config/database";
 import { getProductById } from "./product.service";
-import { createPayment } from "./gateway.service";
+
+import {
+  createPayment,
+  getPayment,
+  approvePayment,
+  declinePayment,
+} from "./gateway.service";
 
 // Criar e registrar uma nova transação
 export async function createTransaction(userId: number, productId: number) {
@@ -60,4 +66,141 @@ export async function createTransaction(userId: number, productId: number) {
     ],
   );
   return result.rows[0];
+}
+
+// Buscar uma transação pertencente ao usuário
+export async function getTransactionById(
+  transactionId: number,
+  userId: number,
+) {
+  const result = await pool.query(
+    `
+    SELECT
+      t.*,
+      p.name AS product_name
+    FROM transactions t
+    INNER JOIN products p
+      ON t.product_id = p.id
+    WHERE t.id = $1
+      AND t.user_id = $2
+    `,
+    [transactionId, userId],
+  );
+
+  return result.rows[0];
+}
+
+// Consultar o pagamento no gateway
+export async function consultTransaction(
+  transactionId: number,
+  userId: number,
+) {
+  const transaction = await getTransactionById(transactionId, userId);
+
+  if (!transaction) {
+    return null;
+  }
+
+  // Consultar o identificador externo no pagamento
+  const payment = await getPayment(transaction.gateway_payment_id);
+
+  // Validar a resposta do ambiente de testes
+  if (
+    payment.id !== transaction.gateway_payment_id ||
+    payment.environment !== "staging" ||
+    payment.simulated !== true
+  ) {
+    throw new Error("Resposta inválida do gateway.");
+  }
+
+  // O status local é preservado porque o sandbox não mantém o histórico das transações
+  return transaction;
+}
+
+// Simular a aprovação ou recusa de uma transação
+export async function updateTransactionStatus(
+  transactionId: number,
+  userId: number,
+  action: "approve" | "decline",
+) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Buscar e bloquear a transação durante a operação
+    const result = await client.query(
+      `
+      SELECT *
+      FROM transactions
+      WHERE id = $1
+        AND user_id = $2
+      FOR UPDATE
+      `,
+      [transactionId, userId],
+    );
+
+    const transaction = result.rows[0];
+
+    if (!transaction) {
+      await client.query("ROLLBACK");
+
+      return {
+        outcome: "not_found",
+        transaction: null,
+      };
+    }
+
+    // Somente pagamentos pendentes podem ser alterados
+    if (transaction.status !== "pending") {
+      await client.query("ROLLBACK");
+
+      return {
+        outcome: "invalid_status",
+        transaction,
+      };
+    }
+
+    // Executar a operação do gateway
+    const payment =
+      action === "approve"
+        ? await approvePayment(transaction.gateway_payment_id)
+        : await declinePayment(transaction.gateway_payment_id);
+
+    const expectedStatus = action === "approve" ? "approved" : "declined";
+
+    // Validar o retorno do gateway
+    if (
+      payment.id !== transaction.gateway_payment_id ||
+      payment.status !== expectedStatus ||
+      payment.environment !== "staging" ||
+      payment.simulated !== true
+    ) {
+      throw new Error("Resposta inválida do gateway.");
+    }
+
+    // Atualizar o status no PostgreSQL
+    const updated = await client.query(
+      `
+      UPDATE transactions
+      SET status = $1
+      WHERE id = $2
+        AND user_id = $3
+      RETURNING *
+      `,
+      [payment.status, transactionId, userId],
+    );
+
+    await client.query("COMMIT");
+
+    return {
+      outcome: "success",
+      transaction: updated.rows[0],
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagamento Pix | InsightStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/payment.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/payment.js" defer></script>
+</head>
+
+<body>
+  <%- include("partials/header") %>
+    <main class="container payment-page" id="payment-page" data-transaction-id="<%= transaction.id %>">
+      <a href="/" class="back-link">
+        &larr; Voltar ao catálogo
+      </a>
+      <div class="payment-heading">
+        <h1>Pagamento via Pix</h1>
+        <p>Acompanhe os detalhes da sua transação.</p>
+      </div>
+      <div class="payment-grid">
+        <!-- Informações da transação -->
+        <section class="payment-card">
+          <h2>Detalhes da compra</h2>
+          <div class="payment-detail">
+            <span>Produto</span>
+            <strong>
+              <%= transaction.product_name %>
+            </strong>
+          </div>
+          <div class="payment-detail">
+            <span>Transação</span>
+            <strong>#<%= transaction.id %></strong>
+          </div>
+          <div class="payment-detail">
+            <span>Valor total</span>
+            <strong class="payment-amount">
+              <%= ( transaction.amount_cents / 100 ).toLocaleString("pt-BR", { style: "currency" , currency: "BRL" }) %>
+            </strong>
+          </div>
+          <% const statusLabels={ pending: "Aguardando pagamento" , approved: "Pagamento aprovado" , declined: "Pagamento recusado" , failed: "Falha no pagamento" }; %>
+            <div id="payment-status" class="payment-status <%= transaction.status %>" role="status">
+              <%= statusLabels[transaction.status] %>
+            </div>
+            <button type="button" id="refresh-status" class="btn-outline">
+              Atualizar status
+            </button>
+        </section>
+
+        <!-- Operações de pagamento -->
+        <section class="payment-card">
+          <h2>Pagamento Pix</h2>
+          <div id="pending-payment" <% if (transaction.status !=="pending" ) { %>
+            hidden
+            <% } %>>
+              <label for="pix-code">
+                Código Pix copia e cola
+              </label>
+              <textarea id="pix-code" rows="3" readonly><%= transaction.pix_code %></textarea>
+              <button type="button" id="copy-pix" class="btn-outline">
+                Copiar código Pix
+              </button>
+              <div class="simulation-actions">
+                <h3>Simular pagamento</h3>
+                <p>
+                  Escolha um resultado para testar
+                  a integração com o gateway.
+                </p>
+                <button type="button" id="approve-payment" class="btn-primary">
+                  Simular aprovação
+                </button>
+                <button type="button" id="decline-payment" class="btn-danger">
+                  Simular recusa
+                </button>
+              </div>
+          </div>
+
+          <div id="finished-payment" class="finished-payment" <% if (transaction.status==="pending" ) { %>
+            hidden
+            <% } %>>
+              <h3>Transação finalizada</h3>
+              <p>
+                Consulte o status para verificar
+                o resultado do pagamento.
+              </p>
+              <a href="/" class="btn-primary">
+                Voltar ao catálogo
+              </a>
+          </div>
+
+          <div id="payment-message" class="message" role="status" hidden>
+          </div>
+          <div class="sandbox-notice">
+            <strong>Ambiente de testes</strong>
+            <p>
+              Este código Pix é simulado e não
+              permite pagamentos reais.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <%- include("partials/footer") %>
+</body>
+
+</html>

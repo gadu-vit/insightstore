@@ -69,7 +69,8 @@ checkoutForm.addEventListener("submit", async function (event) {
     // Exibir a confirmação da criação
     showMessage(result.message, "success");
 
-    console.log("Transação criada:", result.transaction);
+    // Redirecionar para a página de pagamento
+    window.location.href = `/payment/${result.transaction.id}`;
   } catch (error) {
     showMessage(
       error.message || "Não foi possível concluir o pagamento.",
