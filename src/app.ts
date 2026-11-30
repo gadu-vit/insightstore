@@ -15,6 +15,11 @@ import { csrfProtection } from "./middlewares/csrf.middleware";
 
 const app = express();
 
+// Reconhecer o proxy reverso em ambiente de produção
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 // Configurar segurança
 app.use(helmet());
 app.use("/api", apiLimiter);
