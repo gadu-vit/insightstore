@@ -22,3 +22,16 @@
     </nav>
   </div>
 </header>
+
+<!-- Faixa promocional Black Friday -->
+<% if ( typeof blackFridayActive !=="undefined" && blackFridayActive ) { %>
+
+  <div class="black-friday-banner">
+    <strong>BLACK FRIDAY</strong>
+    <span> | Último dia com até </span>
+    <strong>
+      <%= maxDiscount %>% OFF
+    </strong>
+  </div>
+
+  <% } %>

@@ -12,7 +12,13 @@ CREATE TABLE IF NOT EXISTS products (
   id SERIAL PRIMARY KEY,
   name VARCHAR(150) NOT NULL UNIQUE,
   description TEXT NOT NULL,
-  price_cents INTEGER NOT NULL CHECK (price_cents > 0)
+  price_cents INTEGER NOT NULL CHECK (price_cents > 0),
+
+  -- Configurações de promoção
+  discount_percent INTEGER NOT NULL DEFAULT 0
+    CHECK (discount_percent BETWEEN 0 AND 99),
+
+  promotion_ends_at TIMESTAMPTZ
 );
 
 -- Criar tabela de transações

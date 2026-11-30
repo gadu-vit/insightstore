@@ -246,6 +246,52 @@ a:focus-visible {
 }
 
 /* ========================================
+   Campanha Black Friday
+======================================== */
+
+.black-friday-banner {
+  background-color: #171717;
+  color: var(--white);
+  width: 100%;
+  padding: 9px 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.black-friday-banner strong {
+  color: #e4b54e;
+}
+
+/* Indicador de desconto */
+
+.discount-badge {
+  display: inline-block;
+  background-color: var(--primary);
+  color: var(--white);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* Preço original */
+
+.original-price {
+  color: var(--muted);
+  text-decoration: line-through;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+/* Desconto no resumo da compra */
+
+.summary-discount {
+  color: var(--success);
+  font-weight: bold;
+}
+
+/* ========================================
    Responsividade
 ======================================== */
 

@@ -209,3 +209,33 @@
     height: 150px;
   }
 }
+
+/* ========================================
+   Promoções no checkout
+======================================== */
+
+.checkout-card .product-illustration {
+  position: relative;
+}
+
+.checkout-card .product-illustration .discount-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: fit-content;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.checkout-card .original-price {
+  color: var(--muted);
+  text-decoration: line-through;
+  font-size: 15px;
+  margin-bottom: -10px;
+}
+
+.checkout-card .summary-discount {
+  color: var(--success);
+  font-size: 14px;
+  font-weight: bold;
+}

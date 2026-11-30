@@ -28,13 +28,22 @@
         <section class="checkout-card">
           <h2>Produto selecionado</h2>
           <div class="product-illustration">
-            <svg viewBox="0 0 120 80" fill="none" aria-hidden="true">
-              <path d="M15 10 V65 H110" stroke="currentColor" stroke-width="2" />
-              <rect x="25" y="45" width="12" height="20" rx="2" fill="#075535" />
-              <rect x="45" y="30" width="12" height="35" rx="2" fill="#075535" />
-              <rect x="65" y="38" width="12" height="27" rx="2" fill="#075535" />
-              <rect x="85" y="15" width="12" height="50" rx="2" fill="#C89222" />
-            </svg>
+
+            <!-- Indicador de desconto -->
+            <% if (product.promotion_active) { %>
+              <span class="discount-badge">
+                -<%= product.discount_percent %>%
+              </span>
+              <% } %>
+
+                <svg viewBox="0 0 120 80" fill="none" aria-hidden="true">
+                  <path d="M15 10 V65 H110" stroke="currentColor" stroke-width="2" />
+                  <rect x="25" y="45" width="12" height="20" rx="2" fill="#075535" />
+                  <rect x="45" y="30" width="12" height="35" rx="2" fill="#075535" />
+                  <rect x="65" y="38" width="12" height="27" rx="2" fill="#075535" />
+                  <rect x="85" y="15" width="12" height="50" rx="2" fill="#C89222" />
+                </svg>
+
           </div>
 
           <span class="product-category">
@@ -46,14 +55,23 @@
           <p class="product-description">
             <%= product.description %>
           </p>
-          <p class="product-price">
-            <%= (product.price_cents / 100).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
-          </p>
+          <% if (product.promotion_active) { %>
+
+            <p class="original-price">
+              <%= (product.price_cents / 100).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
+            </p>
+
+            <% } %>
+
+              <p class="product-price">
+                <%= (product.final_price_cents / 100).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
+              </p>
         </section>
 
         <!-- Resumo e forma de pagamento -->
         <section class="checkout-card">
           <h2>Resumo da compra</h2>
+
           <div class="summary-row">
             <span>Subtotal</span>
             <span>
@@ -61,40 +79,55 @@
             </span>
           </div>
 
-          <div class="summary-row summary-total">
-            <strong>Total</strong>
-            <strong>
-              <%= (product.price_cents / 100).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
-            </strong>
-          </div>
+          <% if (product.promotion_active) { %>
 
-          <form id="checkout-form">
-            <input type="hidden" name="productId" value="<%= product.id %>">
-            <fieldset class="payment-fieldset">
-              <legend>Forma de pagamento</legend>
-              <label class="payment-option">
-                <input type="radio" name="method" value="pix" checked required>
-                <div>
-                  <strong>Pix</strong>
-                  <p>Pagamento instantâneo</p>
-                </div>
-              </label>
-            </fieldset>
-            <div id="checkout-message" class="message" role="status" hidden>
+            <div class="summary-row summary-discount">
+              <span>
+                Desconto Black Friday (<%= product.discount_percent %>%)
+              </span>
+
+              <span>
+                - <%= ( (product.price_cents - product.final_price_cents) / 100 ).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
+              </span>
             </div>
 
-            <button type="submit" class="btn-primary">
-              Confirmar compra
-            </button>
-          </form>
+            <% } %>
 
-          <div class="sandbox-notice">
-            <strong>Ambiente de testes</strong>
-            <p>
-              Nenhuma cobrança real será realizada.
-              O pagamento será simulado.
-            </p>
-          </div>
+              <div class="summary-row summary-total">
+                <strong>Total</strong>
+                <strong>
+                  <%= (product.final_price_cents / 100).toLocaleString( "pt-BR" , { style: "currency" , currency: "BRL" } ) %>
+                </strong>
+              </div>
+
+              <form id="checkout-form">
+                <input type="hidden" name="productId" value="<%= product.id %>">
+                <input type="hidden" name="expectedPriceCents" value="<%= product.final_price_cents %>">
+                <fieldset class="payment-fieldset">
+                  <legend>Forma de pagamento</legend>
+                  <label class="payment-option">
+                    <input type="radio" name="method" value="pix" checked required>
+                    <div>
+                      <strong>Pix</strong>
+                      <p>Pagamento instantâneo</p>
+                    </div>
+                  </label>
+                </fieldset>
+                <div id="checkout-message" class="message" role="status" hidden>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                  Confirmar compra
+                </button>
+              </form>
+
+              <div class="sandbox-notice">
+                <strong>Ambiente de testes</strong>
+                <p>
+                  Nenhuma cobrança real será realizada.
+                  O pagamento será simulado.
+                </p>
+              </div>
         </section>
       </div>
     </main>

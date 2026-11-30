@@ -39,6 +39,7 @@ checkoutForm.addEventListener("submit", async function (event) {
         productId: Number(formData.productId),
         method: formData.method,
         idempotencyKey: idempotencyKey,
+        expectedPriceCents: Number(formData.expectedPriceCents),
       }),
     });
 
@@ -59,7 +60,12 @@ checkoutForm.addEventListener("submit", async function (event) {
       throw new Error("Não foi possível processar o pagamento.");
     }
 
-    const result = await response.json();
+    // Verificar se o preço foi atualizado
+    if (response.status === 409 && result.code === "PRICE_CHANGED") {
+      showMessage(result.message, "error");
+
+      return;
+    }
 
     // Verificar se ocorreu algum erro
     if (!response.ok) {

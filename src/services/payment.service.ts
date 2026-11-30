@@ -1,5 +1,7 @@
 import pool from "../config/database";
 
+import { getProductById } from "./product.service";
+
 import {
   createPayment,
   getPayment,
@@ -12,6 +14,7 @@ export async function createTransaction(
   userId: number,
   productId: number,
   idempotencyKey: string,
+  expectedPriceCents: number,
 ) {
   const client = await pool.connect();
 
@@ -56,12 +59,7 @@ export async function createTransaction(
     }
 
     // Buscar o produto no banco de dados
-    const productResult = await client.query(
-      "SELECT id, price_cents FROM products WHERE id = $1",
-      [productId],
-    );
-
-    const product = productResult.rows[0];
+    const product = await getProductById(productId, client);
 
     if (!product) {
       await client.query("ROLLBACK");
@@ -72,9 +70,19 @@ export async function createTransaction(
       };
     }
 
+    // Verificar se o preço vigente corresponde ao preço confirmado
+    if (product.final_price_cents !== expectedPriceCents) {
+      await client.query("ROLLBACK");
+
+      return {
+        outcome: "price_changed",
+        transaction: null,
+      };
+    }
+
     // Criar o pagamento no gateway
     const payment = await createPayment({
-      amount: product.price_cents / 100,
+      amount: product.final_price_cents / 100,
       currency: "BRL",
       reference: idempotencyKey,
       method: "pix",
@@ -111,7 +119,7 @@ export async function createTransaction(
       [
         userId,
         productId,
-        product.price_cents,
+        product.final_price_cents,
         payment.id,
         payment.pix_code,
         payment.status,

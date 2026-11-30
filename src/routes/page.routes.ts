@@ -21,9 +21,22 @@ router.get("/", async (req, res) => {
       products,
       authenticated,
       error: null,
+
+      blackFridayActive: products.some((product) => product.promotion_active),
+
+      maxDiscount: Math.max(
+        0,
+        ...products.map((product) => product.discount_percent),
+      ),
     });
   } catch (error) {
-    console.error("Erro ao consultar os produtos");
+    return res.status(500).render("catalog", {
+      products: [],
+      authenticated: Boolean(req.session.userId),
+      error: "Não foi possível carregar os produtos",
+      blackFridayActive: false,
+      maxDiscount: 0,
+    });
 
     return res.status(500).render("catalog", {
       products: [],

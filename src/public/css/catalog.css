@@ -82,12 +82,27 @@
 ======================================== */
 
 .product-image {
+  position: relative;
   height: 180px;
   background-color: #e5ede3;
   display: flex;
   justify-content: center;
   align-items: center;
   color: var(--primary);
+}
+
+/* Indicador de desconto na ilustração */
+
+.product-image .discount-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: bold;
 }
 
 .product-image svg {
@@ -128,11 +143,30 @@
   flex: 1;
 }
 
+/* ========================================
+   Preços e descontos
+======================================== */
+
+.product-pricing {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.product-pricing .original-price {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: normal;
+  text-decoration: line-through;
+}
+
 .product-price {
   color: var(--primary);
   font-size: 26px;
   font-weight: bold;
-  margin-top: 10px;
+  margin: 0;
 }
 
 .buy-button {

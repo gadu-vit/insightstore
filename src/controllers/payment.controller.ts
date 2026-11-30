@@ -9,7 +9,8 @@ import {
 // Receber a solicitação de criação de pagamento
 export async function create(req: Request, res: Response) {
   try {
-    const { productId, method, idempotencyKey } = req.body ?? {};
+    const { productId, method, idempotencyKey, expectedPriceCents } =
+      req.body ?? {};
     const userId = req.session.userId;
 
     // Verificar a autenticação
@@ -48,8 +49,25 @@ export async function create(req: Request, res: Response) {
       });
     }
 
+    // Validar o preço apresentado ao usuário
+    if (
+      typeof expectedPriceCents !== "number" ||
+      !Number.isInteger(expectedPriceCents) ||
+      expectedPriceCents <= 0 ||
+      expectedPriceCents > 2147483647
+    ) {
+      return res.status(400).json({
+        message: "Valor do produto inválido.",
+      });
+    }
+
     // Criar ou recuperar a transação
-    const result = await createTransaction(userId, productId, idempotencyKey);
+    const result = await createTransaction(
+      userId,
+      productId,
+      idempotencyKey,
+      expectedPriceCents,
+    );
 
     // Verificar se o produto existe
     if (result.outcome === "not_found") {
@@ -62,6 +80,15 @@ export async function create(req: Request, res: Response) {
     if (result.outcome === "conflict") {
       return res.status(409).json({
         message: "Essa chave já foi utilizada para outro produto.",
+      });
+    }
+
+    // Verificar se o preço mudou desde a abertura do checkout
+    if (result.outcome === "price_changed") {
+      return res.status(409).json({
+        code: "PRICE_CHANGED",
+        message:
+          "O preço deste produto foi atualizado. Atualize a página e confira o novo valor antes de confirmar a compra.",
       });
     }
 

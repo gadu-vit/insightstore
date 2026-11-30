@@ -31,6 +31,7 @@ const paymentData = {
   productId: 1,
   method: "pix",
   idempotencyKey: randomUUID(),
+  expectedPriceCents: 3990,
 };
 
 let transactionId: number;

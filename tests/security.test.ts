@@ -83,6 +83,7 @@ before(async () => {
       productId: 1,
       method: "pix",
       idempotencyKey: randomUUID(),
+      expectedPriceCents: 3990,
     });
 
   assert.equal(payment.status, 201);
@@ -173,6 +174,7 @@ test("Proteções de segurança", async (t) => {
         productId: 1,
         method: "pix",
         idempotencyKey: randomUUID(),
+        expectedPriceCents: 3990,
         amount: 0.01,
         amountCents: 1,
       });
@@ -189,6 +191,7 @@ test("Proteções de segurança", async (t) => {
       productId: 1,
       method: "pix",
       idempotencyKey,
+      expectedPriceCents: 3990,
     };
 
     const responses = await Promise.all([
