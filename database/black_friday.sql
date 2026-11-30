@@ -11,7 +11,7 @@ WHERE name = 'Relatório de Tendências de Consumo';
 UPDATE products
 SET
   discount_percent = 40,
-  promotion_ends_at = '2026-12-01 00:00:00-03'
+  promotion_ends_at = '2026-12-15 00:00:00-03'
 WHERE name = 'Guia de Inteligência de Mercado';
 
 -- Template de Dashboard Estratégico
