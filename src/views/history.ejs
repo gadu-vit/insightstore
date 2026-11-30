@@ -61,7 +61,6 @@
                   <table class="history-table">
                     <thead>
                       <tr>
-                        <th scope="col">Transação</th>
                         <th scope="col">Produto</th>
                         <th scope="col">Data</th>
                         <th scope="col">Valor</th>
@@ -75,10 +74,6 @@
                       <% transactions.forEach(function (transaction) { %>
 
                         <tr>
-                          <!-- Identificador da transação -->
-                          <td class="transaction-id">
-                            #<%= transaction.id %>
-                          </td>
                           <!-- Nome do produto -->
                           <td class="transaction-product">
                             <%= transaction.product_name %>

@@ -32,10 +32,6 @@
             </strong>
           </div>
           <div class="payment-detail">
-            <span>Transação</span>
-            <strong>#<%= transaction.id %></strong>
-          </div>
-          <div class="payment-detail">
             <span>Valor total</span>
             <strong class="payment-amount">
               <%= ( transaction.amount_cents / 100 ).toLocaleString("pt-BR", { style: "currency" , currency: "BRL" }) %>
