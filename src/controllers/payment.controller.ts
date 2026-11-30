@@ -9,13 +9,13 @@ import {
 // Receber a solicitação de criação de pagamento
 export async function create(req: Request, res: Response) {
   try {
-    const { productId, method } = req.body ?? {};
+    const { productId, method, idempotencyKey } = req.body ?? {};
     const userId = req.session.userId;
 
     // Verificar a autenticação
     if (!userId) {
       return res.status(401).json({
-        message: "Você precisa star autenticado",
+        message: "Você precisa estar autenticado.",
       });
     }
 
@@ -27,39 +27,63 @@ export async function create(req: Request, res: Response) {
       productId > 2147483647
     ) {
       return res.status(400).json({
-        message: "Produto inválido",
+        message: "Produto inválido.",
       });
     }
 
     // Validar a forma de pagamento
     if (method !== "pix") {
       return res.status(400).json({
-        message: "Forma de pagamento inválida",
+        message: "Forma de pagamento inválida.",
       });
     }
 
-    // Criar a transação
-    const transaction = await createTransaction(userId, productId);
+    // Validar o formato da chave de idempotência
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    if (!transaction) {
+    if (typeof idempotencyKey !== "string" || !uuidRegex.test(idempotencyKey)) {
       return res.status(400).json({
-        message: "Produto não encontrado",
+        message: "Chave de idempotência inválida.",
       });
     }
+
+    // Criar ou recuperar a transação
+    const result = await createTransaction(userId, productId, idempotencyKey);
+
+    // Verificar se o produto existe
+    if (result.outcome === "not_found") {
+      return res.status(404).json({
+        message: "Produto não encontrado.",
+      });
+    }
+
+    // Verificar se a chave foi utilizada para outro produto
+    if (result.outcome === "conflict") {
+      return res.status(409).json({
+        message: "Essa chave já foi utilizada para outro produto.",
+      });
+    }
+
+    const transaction = result.transaction;
+    const alreadyExists = result.outcome === "existing";
 
     // Retornar os dados necessários ao frontend
-    return res.status(201).json({
-      message: "Pagamento criado com sucesso",
+    return res.status(alreadyExists ? 200 : 201).json({
+      message: alreadyExists
+        ? "Pagamento já registrado."
+        : "Pagamento criado com sucesso.",
+
       transaction: {
         id: transaction.id,
-        productId: transaction.productId,
+        productId: transaction.product_id,
         amountCents: transaction.amount_cents,
         status: transaction.status,
         pixCode: transaction.pix_code,
       },
     });
   } catch (error) {
-    console.error("Erro ao criar o pagamento");
+    console.error("Erro ao criar o pagamento.");
 
     return res.status(500).json({
       message: "Não foi possível criar o pagamento. Tente novamente.",

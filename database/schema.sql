@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   product_id INTEGER NOT NULL REFERENCES products(id),
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   gateway_payment_id VARCHAR(255) NOT NULL UNIQUE,
+  idempotency_key UUID NOT NULL,
   pix_code TEXT NOT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'pending'
     CHECK (status IN (
@@ -30,7 +31,10 @@ CREATE TABLE IF NOT EXISTS transactions (
       'declined',
       'failed'
     )),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  CONSTRAINT unique_user_idempotency
+    UNIQUE (user_id, idempotency_key)
 );
 
 -- Criar índice para facilitar consultas ao histórico de compras

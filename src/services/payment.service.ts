@@ -1,6 +1,4 @@
-import { randomUUID } from "crypto";
 import pool from "../config/database";
-import { getProductById } from "./product.service";
 
 import {
   createPayment,
@@ -10,62 +8,129 @@ import {
 } from "./gateway.service";
 
 // Criar e registrar uma nova transação
-export async function createTransaction(userId: number, productId: number) {
-  // Buscar o produto no banco de dados
-  const product = await getProductById(productId);
+export async function createTransaction(
+  userId: number,
+  productId: number,
+  idempotencyKey: string,
+) {
+  const client = await pool.connect();
 
-  if (!product) {
-    return null;
-  }
+  try {
+    await client.query("BEGIN");
 
-  // Gerar uma referência única para o pagamento
-  const reference = randomUUID();
+    // Bloquear temporariamente o registro do usuário
+    // para controlar solicitações simultâneas
+    await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [
+      userId,
+    ]);
 
-  // Criar o pagamento no gateway
-  const payment = await createPayment({
-    amount: product.price_cents / 100,
-    currency: "BRL",
-    reference: reference,
-    method: "pix",
-  });
+    // Verificar se a solicitação já foi processada
+    const existing = await client.query(
+      `
+      SELECT *
+      FROM transactions
+      WHERE user_id = $1
+        AND idempotency_key = $2
+      `,
+      [userId, idempotencyKey],
+    );
 
-  // Validar os dados retornados pelo gateway
-  if (
-    typeof payment.id !== "string" ||
-    !payment.id ||
-    typeof payment.pix_code !== "string" ||
-    !payment.pix_code ||
-    payment.environment !== "staging" ||
-    payment.simulated !== true ||
-    !["pending", "approved", "declined", "failed"].includes(payment.status)
-  ) {
-    throw new Error("Resposta inválida do gateway");
-  }
+    // Retornar a transação existente
+    if (existing.rows.length > 0) {
+      const transaction = existing.rows[0];
 
-  // Registrar a transação no banco de dados
-  const result = await pool.query(
-    `
+      await client.query("COMMIT");
+
+      // Impedir a reutilização da chave para outro produto
+      if (transaction.product_id !== productId) {
+        return {
+          outcome: "conflict",
+          transaction: null,
+        };
+      }
+
+      return {
+        outcome: "existing",
+        transaction,
+      };
+    }
+
+    // Buscar o produto no banco de dados
+    const productResult = await client.query(
+      "SELECT id, price_cents FROM products WHERE id = $1",
+      [productId],
+    );
+
+    const product = productResult.rows[0];
+
+    if (!product) {
+      await client.query("ROLLBACK");
+
+      return {
+        outcome: "not_found",
+        transaction: null,
+      };
+    }
+
+    // Criar o pagamento no gateway
+    const payment = await createPayment({
+      amount: product.price_cents / 100,
+      currency: "BRL",
+      reference: idempotencyKey,
+      method: "pix",
+    });
+
+    // Validar os dados retornados pelo gateway
+    if (
+      typeof payment.id !== "string" ||
+      !payment.id ||
+      typeof payment.pix_code !== "string" ||
+      !payment.pix_code ||
+      payment.environment !== "staging" ||
+      payment.simulated !== true ||
+      !["pending", "approved", "declined", "failed"].includes(payment.status)
+    ) {
+      throw new Error("Resposta inválida do gateway.");
+    }
+
+    // Registrar a nova transação no banco de dados
+    const result = await client.query(
+      `
       INSERT INTO transactions (
         user_id,
         product_id,
         amount_cents,
         gateway_payment_id,
         pix_code,
-        status
+        status,
+        idempotency_key
       )
-      VALUES ($1, $2, $3, $4, $5, $6)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
       `,
-    [
-      userId,
-      productId,
-      product.price_cents,
-      payment.id,
-      payment.pix_code,
-      payment.status,
-    ],
-  );
-  return result.rows[0];
+      [
+        userId,
+        productId,
+        product.price_cents,
+        payment.id,
+        payment.pix_code,
+        payment.status,
+        idempotencyKey,
+      ],
+    );
+
+    await client.query("COMMIT");
+
+    return {
+      outcome: "created",
+      transaction: result.rows[0],
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 // Buscar uma transação pertencente ao usuário

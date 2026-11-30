@@ -9,14 +9,22 @@ import pageRoutes from "./routes/page.routes";
 
 import paymentRoutes from "./routes/payment.routes";
 
+import { apiLimiter } from "./middlewares/rateLimit.middleware";
+
+import { csrfProtection } from "./middlewares/csrf.middleware";
+
 const app = express();
 
 // Configurar segurança
 app.use(helmet());
+app.use("/api", apiLimiter);
 
-// Configurar recebimento de dados
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+// Proteger a API contra CSRF
+app.use("/api", csrfProtection);
+
+// Configurar recebimento de dados / Limitar o tamanho dos dados recebidos
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 
 // Configurar sessões
 app.use(sessionMiddleware);

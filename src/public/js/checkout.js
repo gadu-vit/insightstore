@@ -2,6 +2,9 @@
 const checkoutForm = document.getElementById("checkout-form");
 const checkoutMessage = document.getElementById("checkout-message");
 
+// Gerar uma chave única para esta intenção de compra
+const idempotencyKey = crypto.randomUUID();
+
 // Exibir mensagens de sucesso ou erro
 function showMessage(message, type) {
   checkoutMessage.textContent = message;
@@ -35,6 +38,7 @@ checkoutForm.addEventListener("submit", async function (event) {
       body: JSON.stringify({
         productId: Number(formData.productId),
         method: formData.method,
+        idempotencyKey: idempotencyKey,
       }),
     });
 
@@ -78,7 +82,7 @@ checkoutForm.addEventListener("submit", async function (event) {
     );
   } finally {
     if (paymentCreated) {
-      button.textContent = "Pagamento realizado.";
+      button.textContent = "Pagamento criado.";
     } else {
       button.disabled = false;
       button.textContent = "Confirmar compra";
