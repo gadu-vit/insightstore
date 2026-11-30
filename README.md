@@ -557,16 +557,66 @@ A aplicação está disponível em:
 
 ## 15. Utilização de inteligência artificial
 
-Durante o desenvolvimento, o ChatGPT foi utilizado como ferramenta de apoio para:
+### 15.1. Ferramenta utilizada
 
-- Discussão sobre a arquitetura e padrão de projeto.
-- Diagnóstico e resolução de erros.
-- Sugestão de medidas de segurança.
-- Auxílio na estruturação de testes automatizados.
-- Orientação para containerização e deploy na AWS.
-- Revisão e melhoria da documentação.
+Durante o desenvolvimento do InsightStore, foi utilizado o ChatGPT, da OpenAI, como ferramenta de apoio técnico, aprendizado e produtividade.
 
-As sugestões e os códigos gerados foram utilizados como apoio ao desenvolvimento, com execução, ajustes e validação prática das funcionalidades ao longo do projeto.
+### 15.2. Etapas de utilização
+
+A inteligência artificial foi utilizada em diferentes etapas do projeto, desde o planejamento da arquitetura até a implementação, revisão, validação, containerização e implantação da aplicação em nuvem.
+
+Seu uso também auxiliou na compreensão de determinados pontos da documentação do gateway Juntos Se Faz, especialmente em relação ao funcionamento do ambiente de staging e ao comportamento dos pagamentos simulados.
+
+### 15.3. Funcionalidades e trechos de código desenvolvidos com auxílio de IA
+
+| Área                     | Contribuição da IA                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arquitetura              | Discussão sobre a arquitetura, organização das pastas e separação de responsabilidades.                                                                                                                                                |
+| Integração com o gateway | Auxílio na interpretação da documentação e compreensão do ambiente de staging.                                                                                                                                                         |
+| Front-end e EJS          | Orientação sobre a utilização do EJS, tecnologia com a qual ainda não possuía experiência.                                                                                                                                             |
+| Services                 | Auxílio na escrita e estruturação dos services para agilizar o desenvolvimento das regras de negócio.                                                                                                                                  |
+| Autenticação             | Apoio na configuração das sessões e no armazenamento destas no PostgreSQL.                                                                                                                                                             |
+| Design                   | Sugestões para a disposição das cores e composição visual da interface.                                                                                                                                                                |
+| Checkout                 | Orientação e auxílio na implementação do fluxo de checkout, por se tratar de uma funcionalidade com a qual ainda não possuía experiência prática.                                                                                      |
+| Segurança                | Auxílio na implementação de rate limiting, limitação do tamanho das requisições, proteção contra CSRF e idempotência de pagamentos.                                                                                                    |
+| Testes automatizados     | Orientação na elaboração e implementação dos testes, por se tratar de um conhecimento que ainda estou desenvolvendo.                                                                                                                   |
+| Containerização          | Auxílio na elaboração do Dockerfile e na configuração do Docker Compose, incluindo a comunicação entre os containers, persistência dos dados e inicialização dos serviços.                                                             |
+| Deploy na AWS            | Orientação na configuração da instância EC2, preparação do ambiente Ubuntu, configuração das regras de acesso, implantação dos containers, configuração do domínio, proxy reverso com Caddy e disponibilização da aplicação via HTTPS. |
+
+### 15.4. Finalidade da utilização
+
+A utilização da inteligência artificial teve como principais objetivos:
+
+- Otimizar o tempo de desenvolvimento, considerando o prazo de entrega do desafio técnico.
+- Complementar meus conhecimentos técnicos.
+- Aprender novas tecnologias e compreender funcionalidades com as quais ainda não possuía experiência prática.
+- Auxiliar na identificação e resolução de erros.
+- Incorporar boas práticas de desenvolvimento, organização e segurança.
+- Aprofundar meus conhecimentos em containerização, infraestrutura e implantação de aplicações em nuvem.
+- Compreender as soluções implementadas e suas respectivas finalidades dentro da aplicação.
+
+### 15.5. Revisão, validação e testes
+
+Os códigos e as sugestões gerados com auxílio de inteligência artificial foram analisados, adaptados e testados por mim ao longo do desenvolvimento.
+
+O processo de validação incluiu:
+
+- Revisão dos trechos de código e esclarecimento de dúvidas sobre seu funcionamento.
+- Adequação das sugestões à estrutura e às necessidades do projeto.
+- Testes manuais das funcionalidades e dos fluxos de navegação.
+- Validação da integração com o gateway Juntos Se Faz em ambiente de staging.
+- Verificação da persistência dos dados no PostgreSQL.
+- Execução de testes automatizados de autenticação, pagamentos, segurança e regras promocionais.
+- Verificação de tipagem e compilação do código TypeScript.
+- Auditoria das dependências de produção.
+- Validação da construção das imagens e da execução dos containers Docker.
+- Testes de inicialização da aplicação em um ambiente Docker limpo e verificação da persistência dos dados após a reinicialização dos containers.
+- Configuração e execução do deploy na AWS.
+- Validação do acesso público à aplicação via HTTPS e testes das funcionalidades no ambiente hospedado.
+
+Os erros identificados durante os testes foram analisados e corrigidos, com novas validações após os ajustes.
+
+A inteligência artificial foi utilizada como ferramenta de apoio ao desenvolvimento e ao aprendizado, permanecendo sob minha responsabilidade as decisões de implementação, a configuração dos ambientes, a execução dos testes e a validação das funcionalidades entregues.
 
 ## 16. Limitações e melhorias futuras
 
