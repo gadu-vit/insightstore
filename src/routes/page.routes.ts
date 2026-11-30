@@ -33,15 +33,9 @@ router.get("/", async (req, res) => {
     return res.status(500).render("catalog", {
       products: [],
       authenticated: Boolean(req.session.userId),
-      error: "Não foi possível carregar os produtos",
+      error: "Não foi possível carregar os produtos.",
       blackFridayActive: false,
       maxDiscount: 0,
-    });
-
-    return res.status(500).render("catalog", {
-      products: [],
-      authenticated: Boolean(req.session.userId),
-      error: "Não foi possível carregar os produtos",
     });
   }
 });
@@ -163,12 +157,12 @@ router.get("/history", async (req, res) => {
       error: null,
     });
   } catch (error) {
-    console.error("Erro ao carregar o histórico de compras:", error);
+    console.error("Erro ao carregar o histórico de compras.");
 
     return res.status(500).render("history", {
-      transaction: [],
+      transactions: [],
       authenticated: true,
-      error: "Não foi possível carregar o histórico de compras",
+      error: "Não foi possível carregar o histórico de compras.",
     });
   }
 });

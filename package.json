@@ -1,8 +1,8 @@
 {
   "name": "insightstore",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Plataforma de produtos digitais com integração de pagamentos via Pix, autenticação de usuários e histórico de compras.",
+  "main": "dist/src/server.js",
   "scripts": {
     "test": "tsx --env-file=.env.test --test --test-concurrency=1 tests/*.test.ts",
     "dev": "tsx watch --env-file=.env src/server.ts",
@@ -10,7 +10,17 @@
     "start": "node --env-file=.env dist/src/server.js",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
+  "keywords": [
+    "fullstack",
+    "typescript",
+    "nodejs",
+    "express",
+    "postgresql",
+    "pix",
+    "payment-gateway",
+    "docker",
+    "aws"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
